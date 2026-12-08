@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useInviteStore } from '../store/useInviteStore'
 import { invitation } from '../data/invitation'
 import { Ganesh, Toran } from './Ornaments'
+import { playMusic } from '../lib/music'
 
 
 // Phases: idle → opening (flap khulta hai, letter upar aata hai aur padhne ke liye ruka rehta hai) → leaving
@@ -15,7 +16,10 @@ export default function Envelope() {
 
   // Pehla tap: kholo. Letter dikhne ke baad tap: seedha aage (skip)
   const handleOpen = () => {
-    if (phase === 'idle') setPhase('opening')
+    if (phase === 'idle') {
+      playMusic() // tap ke saath hi gaana shuru
+      setPhase('opening')
+    }
     else if (phase === 'opening') setPhase('leaving')
   }
 

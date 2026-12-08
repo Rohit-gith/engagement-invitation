@@ -8,6 +8,7 @@ import RingCeremony from './components/RingCeremony'
 import Events from './components/Events'
 import Venue from './components/Venue'
 import Footer from './components/Footer'
+import MusicButton from './components/MusicButton'
 import { SvgDefs } from './components/Ornaments'
 import { RingDefs } from './components/Rings'
 import { usePhotoProtection } from './hooks/usePhotoProtection'
@@ -33,6 +34,7 @@ export default function App() {
           <Footer />
         </main>
       )}
+      {opened && <MusicButton />}
     </>
   )
 }

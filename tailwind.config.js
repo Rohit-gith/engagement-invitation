@@ -75,6 +75,10 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(40px) scale(.9)' },
           '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
         },
+        eq: {
+          '0%,100%': { transform: 'scaleY(.3)' },
+          '50%': { transform: 'scaleY(1)' },
+        },
         glint: {
           '0%': { transform: 'translateX(0)' },
           '55%,100%': { transform: 'translateX(170px)' },
@@ -110,6 +114,7 @@ export default {
         flicker: 'flicker 1.2s ease-in-out infinite',
         twinkle: 'twinkle 2s ease-in-out infinite',
         cardIn: 'cardIn .9s cubic-bezier(.2,.8,.2,1) both',
+        eq: 'eq .9s ease-in-out infinite',
         glint: 'glint 3.5s ease-in-out infinite',
         sparkle: 'sparkle 2.2s ease-in-out infinite',
         heartbeat: 'heartbeat 1.6s ease-in-out infinite',

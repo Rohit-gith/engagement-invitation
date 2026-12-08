@@ -64,6 +64,11 @@ export const invitation = {
 
   invitationLine: 'You are cordially invited to join us in the celebration and bless the new couple',
   quote: '“Two souls with but a single thought, two hearts that beat as one.”',
+  // Background gaana — "Mangal Rang" ka mukhya hissa (original 1:56–2:58), loop mein bajta hai
+  music: {
+    src: '/music/mangal-rang.mp3',
+  },
+
   // Prasad + Darshini
   hashtag: '#PraDarshi',
 }
