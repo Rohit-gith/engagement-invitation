@@ -3,6 +3,82 @@ import { useReveal } from '../hooks/useReveal'
 import { Hashtag, Lotus, SectionHeading } from './Ornaments'
 import { RingPair } from './Rings'
 
+// Photo na ho tab: dulha (safa) / dulhan (ghunghat) ka silhouette — traditional aur saaf
+function DummyPortrait({ type }) {
+  const groom = type === 'groom'
+  return (
+    <svg viewBox="0 0 120 160" className="h-full w-full" preserveAspectRatio="xMidYMax slice" role="img" aria-label={groom ? 'Groom' : 'Bride'}>
+      <defs>
+        <radialGradient id={`dp-bg-${type}`} cx="50%" cy="38%" r="70%">
+          <stop offset="0" stopColor="#fff6dc" />
+          <stop offset="0.55" stopColor="#fde2c4" />
+          <stop offset="1" stopColor="#f6b98e" />
+        </radialGradient>
+        <linearGradient id={`dp-fig-${type}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#9b2335" />
+          <stop offset="1" stopColor="#5a0f1d" />
+        </linearGradient>
+        <linearGradient id={`dp-gold-${type}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f8e7a8" />
+          <stop offset="0.5" stopColor="#c9a24a" />
+          <stop offset="1" stopColor="#8a6a1f" />
+        </linearGradient>
+      </defs>
+      <rect width="120" height="160" fill={`url(#dp-bg-${type})`} />
+      {/* Peeche halka mandala / halo */}
+      <g fill="none" stroke="#c9a24a" opacity="0.45">
+        <circle cx="60" cy="62" r="34" strokeWidth="0.6" />
+        <circle cx="60" cy="62" r="40" strokeWidth="0.4" strokeDasharray="1.5 2.5" />
+        {Array.from({ length: 24 }, (_, i) => (
+          <ellipse key={i} cx="60" cy="25" rx="2.2" ry="5" strokeWidth="0.4" transform={`rotate(${i * 15} 60 62)`} />
+        ))}
+      </g>
+      {groom ? (
+        <g>
+          {/* Sherwani wale kandhe */}
+          <path d="M16 160 C17 122 34 104 60 101 C86 104 103 122 104 160Z" fill={`url(#dp-fig-${type})`} />
+          <path d="M60 101 V160" stroke={`url(#dp-gold-${type})`} strokeWidth="1.4" />
+          <path d="M51 102 L60 114 L69 102" fill="none" stroke={`url(#dp-gold-${type})`} strokeWidth="1.6" />
+          {[124, 134, 144].map((y) => <circle key={y} cx="60" cy={y} r="1.3" fill="#f3dfa2" />)}
+          {/* Gardan aur chehra */}
+          <rect x="53" y="88" width="14" height="20" rx="5" fill={`url(#dp-fig-${type})`} />
+          <ellipse cx="60" cy="72" rx="16" ry="19" fill={`url(#dp-fig-${type})`} />
+          {/* Safa (pagdi) */}
+          <path d="M42 66 C40 44 50 36 60 36 C72 36 81 44 78 66 C72 58 66 56 60 56 C53 56 47 59 42 66Z" fill="#b0202f" />
+          <path d="M43 62 C50 53 70 51 77 61 M44 55 C52 46 69 45 76 54" fill="none" stroke={`url(#dp-gold-${type})`} strokeWidth="1.2" />
+          <circle cx="60" cy="47" r="3" fill={`url(#dp-gold-${type})`} />
+          <path d="M60 45 C57 36 60 28 66 24 C64 32 63 38 61 45Z" fill={`url(#dp-gold-${type})`} />
+        </g>
+      ) : (
+        <g>
+          {/* Kandhe */}
+          <path d="M18 160 C19 124 35 107 60 104 C85 107 101 124 102 160Z" fill={`url(#dp-fig-${type})`} />
+          <rect x="54" y="90" width="12" height="20" rx="5" fill={`url(#dp-fig-${type})`} />
+          <ellipse cx="60" cy="74" rx="14.5" ry="18" fill={`url(#dp-fig-${type})`} />
+          {/* Maang tikka aur bindi */}
+          <path d="M60 50 V58" stroke={`url(#dp-gold-${type})`} strokeWidth="1" />
+          <circle cx="60" cy="60" r="2.4" fill={`url(#dp-gold-${type})`} />
+          {/* Ghunghat / dupatta, gold border ke saath */}
+          <path
+            d="M60 44 C38 44 33 66 36 88 C33 112 24 134 12 160 L27 160 C36 136 44 116 45 96 C42 76 44 58 60 55 C76 58 78 76 75 96 C76 116 84 136 93 160 L108 160 C96 134 87 112 84 88 C87 66 82 44 60 44Z"
+            fill="#b0202f"
+          />
+          <path
+            d="M60 49 C41 49 37 68 40 88 C37 112 29 134 19 160 M60 49 C79 49 83 68 80 88 C83 112 91 134 101 160"
+            fill="none"
+            stroke={`url(#dp-gold-${type})`}
+            strokeWidth="1.6"
+            strokeDasharray="0.1 3.2"
+            strokeLinecap="round"
+          />
+          <path d="M45 100 C52 114 68 114 75 100" fill="none" stroke={`url(#dp-gold-${type})`} strokeWidth="1.4" />
+          {[50, 55, 60, 65, 70].map((x, i) => <circle key={x} cx={x} cy={110 - Math.abs(i - 2) * 2.2} r="1.3" fill="#f3dfa2" />)}
+        </g>
+      )}
+    </svg>
+  )
+}
+
 // Arch (jharokha) frame wali photo — gold double border, halka zoom on hover
 function Portrait({ person, role }) {
   return (
@@ -34,9 +110,7 @@ function Portrait({ person, role }) {
                   <div className="absolute inset-0 z-[1]" aria-hidden="true" />
                 </>
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-peach-light to-peach">
-                  <span className="font-script text-8xl text-sindoor">{person.name.charAt(0)}</span>
-                </div>
+                <DummyPortrait type={role === 'The Groom' ? 'groom' : 'bride'} />
               )}
               {/* Neeche halki warm shading — photo aur design ek jaise lagte hain */}
               <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_60%,rgba(90,15,29,0.45))]" />

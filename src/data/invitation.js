@@ -10,7 +10,9 @@ export const invitation = {
     father: 'Mr. Karuna Kar Sahoo',
     mother: 'Mrs. Babita Sahoo',
     family: 'Sahoo Family',
-    photo: '/images/groom.jpg',
+    // Abhi photo nahi (engagement ke baad lagayenge): photos-backup/groom.jpg ko
+    // public/images/ mein rakh kar yahan '/images/groom.jpg' likh dena
+    photo: null,
     // Photo frame mein kaunsa hissa dikhe: zoom aur focus (x% y%) — face ke hisaab se set hai
     photoZoom: 1.8,
     photoFocus: '51% 38%',
@@ -22,7 +24,7 @@ export const invitation = {
     father: 'Mr. Biswanath Rout',
     mother: 'Mrs. Sukalata Rout',
     family: 'Rout Family',
-    photo: '/images/bride.jpg',
+    photo: null, // baad mein: '/images/bride.jpg'
     photoZoom: 2.1,
     photoFocus: '56% 60%',
   },
