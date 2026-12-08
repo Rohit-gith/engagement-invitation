@@ -6,7 +6,7 @@ import { useEffect } from 'react'
 // - Ctrl/Cmd + S (save), Ctrl/Cmd + P (print) band
 // - Print Screen dabate hi clipboard saaf + photos blur
 // - Window se focus hate (snipping tool, screen recorder, tab switch) to photos blur
-// Note: phone ke screenshot button ko koi bhi website rok nahi sakti — uske liye watermark hai.
+// Note: phone ke screenshot button ko koi bhi website rok nahi sakti.
 export function usePhotoProtection() {
   useEffect(() => {
     const root = document.documentElement

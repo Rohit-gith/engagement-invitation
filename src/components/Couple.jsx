@@ -30,16 +30,6 @@ function Portrait({ person, role }) {
                       '--zoom-hover': (person.photoZoom || 1) * 1.06,
                     }}
                   />
-                  {/* Watermark — screenshot lene par bhi photo par #PraDarshi rahega */}
-                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden" aria-hidden="true">
-                    <div className="flex -rotate-[28deg] flex-col items-center gap-10 font-display text-sm font-bold tracking-[0.2em] text-white/25 [text-shadow:0_1px_2px_rgba(0,0,0,0.25)]">
-                      {[0, 1, 2, 3].map((i) => (
-                        <span key={i} className="whitespace-nowrap">
-                          {invitation.hashtag} · {invitation.hashtag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
                   {/* Transparent shield — photo tak right-click / long-press / drag pahunchta hi nahi */}
                   <div className="absolute inset-0 z-[1]" aria-hidden="true" />
                 </>
