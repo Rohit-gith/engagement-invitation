@@ -1,91 +1,144 @@
 import { useInviteStore } from '../store/useInviteStore'
 import { invitation } from '../data/invitation'
 
-// Background gaana: "Mangal Rang" ka mukhya hissa (file pehle se kata hua hai)
-// Envelope tap par shuru hota hai (browser bina tap ke awaaz nahi bajane dete).
-// Movie jaisa smooth: Web Audio GainNode se volume curve par dheere badhta/ghatta hai
-// (ye iPhone par bhi kaam karta hai, jahan audio.volume kaam nahi karta).
+// Background gaana: "Mangal Rang" (~3.8 min ka hissa), envelope tap par shuru hota hai
+// (browser bina tap ke awaaz nahi bajane dete). Ek baar shuru hone par lagatar bajta hai:
+// khatam hone se pehle doosri copy dheere se shuru hoti hai aur pehli dheere se khatam
+// (crossfade) — beech mein koi chuppi ya "restart" jaisa jhatka nahi.
+// Volume Web Audio GainNode se badhta/ghatta hai (iPhone par bhi kaam karta hai).
 
 const SRC = invitation.music.src
 const VOLUME = 0.5 // poori awaaz (0–1)
-const SILENT = 0.0001 // exponential ramp 0 tak nahi ja sakta
-const FADE_IN_S = 7 // pehli baar shuru hone par
-const LOOP_FADE_S = 3 // loop ke kinaaron par
+const SILENT = 0.0001
+const FADE_IN_S = 7 // pehli baar shuru hone par (movie jaisa)
+const XFADE_S = 6 // loop crossfade
 const RESUME_FADE_S = 2 // tab wapas aane / unmute par
 const STOP_FADE_S = 1.2 // mute karne par
 
 const setOn = (musicOn) => useInviteStore.setState({ musicOn })
 
-let audio
 let ctx
-let gain
-let fadingOut = false
+let master // poori awaaz (fade-in / mute)
+let players = [] // [{ audio, gain }] — do copies, crossfade ke liye
+let active = 0
+let crossing = false
+let crossTimer
 let stopTimer
 
-export function getAudio() {
-  if (!audio) {
-    audio = new Audio(SRC)
-    audio.preload = 'none' // tap se pehle download nahi hoga
-    audio.crossOrigin = 'anonymous'
-
-    // Loop: end se pehle dheere band, phir shuru se dheere chalu
-    audio.addEventListener('timeupdate', () => {
-      const left = audio.duration - audio.currentTime
-      if (!fadingOut && audio.duration && left < LOOP_FADE_S) {
-        fadingOut = true
-        rampTo(SILENT, Math.max(0.3, left - 0.1))
-      }
-    })
-    audio.addEventListener('ended', () => {
-      fadingOut = false
-      audio.currentTime = 0
-      if (useInviteStore.getState().musicOn) {
-        audio.play().then(() => rampTo(VOLUME, LOOP_FADE_S)).catch(() => {})
-      }
-    })
-  }
-  return audio
+function makeAudio() {
+  const a = new Audio(SRC)
+  a.preload = 'none' // tap se pehle download nahi hoga
+  a.crossOrigin = 'anonymous'
+  return a
 }
 
 // AudioContext tap ke andar hi banna chahiye (warna browser awaaz block karte hain)
 function ensureGraph() {
-  if (ctx || typeof window === 'undefined') return
-  const AC = window.AudioContext || window.webkitAudioContext
-  if (!AC) return // bahut purane browser: seedha audio.volume use hoga
-  try {
-    ctx = new AC()
-    gain = ctx.createGain()
-    gain.gain.value = SILENT
-    ctx.createMediaElementSource(getAudio()).connect(gain).connect(ctx.destination)
-  } catch {
-    ctx = null
-    gain = null
+  if (players.length) return
+  const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)
+  if (AC) {
+    try {
+      ctx = new AC()
+      master = ctx.createGain()
+      master.gain.value = SILENT
+      master.connect(ctx.destination)
+      players = [0, 1].map((i) => {
+        const audio = makeAudio()
+        const gain = ctx.createGain()
+        gain.gain.value = i === 0 ? 1 : 0
+        ctx.createMediaElementSource(audio).connect(gain).connect(master)
+        audio.addEventListener('timeupdate', () => onTime(i))
+        return { audio, gain }
+      })
+      return
+    } catch {
+      ctx = null
+      master = null
+    }
+  }
+  // Bahut purane browser: ek hi audio, seedha loop
+  const audio = makeAudio()
+  audio.loop = true
+  players = [{ audio, gain: null }]
+}
+
+// Gaana khatam hone se XFADE_S pehle: agli copy shuru, equal-power crossfade
+function onTime(i) {
+  if (i !== active || crossing || !useInviteStore.getState().musicOn) return
+  const cur = players[i]
+  const left = cur.audio.duration - cur.audio.currentTime
+  if (!cur.audio.duration || left > XFADE_S) return
+
+  const nextIdx = 1 - i
+  const next = players[nextIdx]
+  crossing = true
+  next.audio.currentTime = 0
+  next.audio
+    .play()
+    .then(() => {
+      const dur = Math.max(1, Math.min(XFADE_S, left - 0.1))
+      const n = 64
+      const inC = new Float32Array(n)
+      const outC = new Float32Array(n)
+      for (let k = 0; k < n; k++) {
+        const x = k / (n - 1)
+        inC[k] = Math.sin((x * Math.PI) / 2)
+        outC[k] = Math.cos((x * Math.PI) / 2)
+      }
+      const now = ctx.currentTime
+      for (const [p, c] of [[next, inC], [cur, outC]]) {
+        p.gain.gain.cancelScheduledValues(0)
+        p.gain.gain.setValueAtTime(c[0], now)
+        p.gain.gain.setValueCurveAtTime(c, now + 0.01, dur)
+      }
+      active = nextIdx
+      clearTimeout(crossTimer)
+      crossTimer = setTimeout(finishCross, dur * 1000 + 150)
+    })
+    .catch(() => {
+      crossing = false
+    })
+}
+
+// Crossfade turant poora karo (khatam hone par, ya beech mein pause/mute hone par)
+function finishCross() {
+  clearTimeout(crossTimer)
+  if (!crossing) return
+  crossing = false
+  const old = players[1 - active]
+  const cur = players[active]
+  old.audio.pause()
+  if (ctx) {
+    const now = ctx.currentTime
+    old.gain.gain.cancelScheduledValues(0)
+    old.gain.gain.setValueAtTime(0, now)
+    cur.gain.gain.cancelScheduledValues(0)
+    cur.gain.gain.setValueAtTime(1, now)
   }
 }
 
-// Kaan ke hisaab se naram curve: badhte waqt shuru se halki sunai de aur barabar badhe,
-// ghatte waqt dheere dheere khatam ho (koi jhatka nahi)
+// Kaan ke hisaab se naram curve: badhte waqt x², ghatte waqt (1-x)²
 function easedValue(from, target, x) {
-  return target > from
-    ? from + (target - from) * x * x // ease-in (x²)
-    : target + (from - target) * (1 - x) * (1 - x) // ease-out
+  return target > from ? from + (target - from) * x * x : target + (from - target) * (1 - x) * (1 - x)
 }
 
 let fallbackTimer
 function rampTo(target, seconds) {
-  const a = getAudio()
-  if (gain && ctx) {
+  if (master && ctx) {
     const now = ctx.currentTime
-    const g = gain.gain
+    const g = master.gain
     const from = Math.max(g.value, SILENT)
     const curve = new Float32Array(64)
     for (let i = 0; i < curve.length; i++) curve[i] = Math.max(easedValue(from, target, i / (curve.length - 1)), SILENT)
-    g.cancelScheduledValues(now)
+    // Pehle se chal raha fade (jaise mute ke turant baad unmute) poora hatao, phir naya
+    g.cancelScheduledValues(0)
     g.setValueAtTime(from, now)
     g.setValueCurveAtTime(curve, now + 0.01, seconds)
     return
   }
   // Fallback (Web Audio nahi hai)
+  const a = players[0]?.audio
+  if (!a) return
   clearInterval(fallbackTimer)
   const steps = 40
   const from = a.volume
@@ -97,14 +150,22 @@ function rampTo(target, seconds) {
   }, (seconds * 1000) / steps)
 }
 
+function pauseAll() {
+  finishCross()
+  players.forEach((p) => p.audio.pause())
+}
+
 function start(fadeSeconds) {
-  const a = getAudio()
   clearTimeout(stopTimer)
   ensureGraph()
   if (ctx?.state === 'suspended') ctx.resume()
-  if (gain) gain.gain.value = SILENT
-  else a.volume = 0
-  const p = a.play()
+  if (master) {
+    master.gain.cancelScheduledValues(0)
+    master.gain.setValueAtTime(SILENT, ctx.currentTime)
+  } else {
+    players[0].audio.volume = 0
+  }
+  const p = players[active].audio.play()
   const go = () => rampTo(VOLUME, fadeSeconds)
   if (p && p.then) p.then(go).catch(() => setOn(false))
   else go()
@@ -120,7 +181,7 @@ export function pauseMusic() {
   setOn(false)
   rampTo(SILENT, STOP_FADE_S)
   clearTimeout(stopTimer)
-  stopTimer = setTimeout(() => getAudio().pause(), STOP_FADE_S * 1000 + 100)
+  stopTimer = setTimeout(pauseAll, STOP_FADE_S * 1000 + 100)
 }
 
 export function toggleMusic() {
@@ -133,16 +194,23 @@ export function toggleMusic() {
 
 // Tab / app badalne par: turant ruko; wapas aane par dheere se shuru
 export function onVisibilityChange() {
-  const a = getAudio()
+  if (!players.length) return
   if (document.hidden) {
-    a.pause()
+    clearTimeout(stopTimer)
+    pauseAll()
   } else if (useInviteStore.getState().musicOn) {
     start(RESUME_FADE_S)
   }
 }
 
-
 // Sirf development (npm run dev) mein testing ke liye — live site par nahi
 if (import.meta.env.DEV && typeof window !== 'undefined') {
-  window.__musicDebug = () => ({ gain: gain ? gain.gain.value : audio?.volume, state: ctx?.state, paused: audio?.paused })
+  window.__musicDebug = () => ({
+    master: master ? master.gain.value : players[0]?.audio.volume,
+    state: ctx?.state,
+    active,
+    crossing,
+    players: players.map((p) => ({ t: +p.audio.currentTime.toFixed(2), paused: p.audio.paused, gain: p.gain ? +p.gain.gain.value.toFixed(3) : null })),
+    seek: (s) => { players[active].audio.currentTime = s },
+  })
 }
