@@ -175,3 +175,23 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Photo suraksha ---------- */
+.photo-protect,
+.photo-protect * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none; /* iPhone: long-press "Save Image" menu band */
+  -webkit-user-drag: none;
+}
+.photo-layer {
+  transition: filter 0.25s ease, transform 1.5s ease-out;
+}
+/* Screenshot tool / focus hatne par photos blur */
+html.shield-on .photo-layer {
+  filter: blur(22px) brightness(1.1);
+}
+/* Print / "Save as PDF" mein photos nahi aayengi */
+@media print {
+  .photo-protect { visibility: hidden !important; }
+}

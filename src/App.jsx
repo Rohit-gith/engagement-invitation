@@ -10,9 +10,11 @@ import Venue from './components/Venue'
 import Footer from './components/Footer'
 import { SvgDefs } from './components/Ornaments'
 import { RingDefs } from './components/Rings'
+import { usePhotoProtection } from './hooks/usePhotoProtection'
 
 export default function App() {
   const opened = useInviteStore((s) => s.opened)
+  usePhotoProtection()
 
   return (
     <>

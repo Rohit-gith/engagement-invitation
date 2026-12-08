@@ -14,21 +14,35 @@ function Portrait({ person, role }) {
         {/* Gold frame */}
         <div className="rounded-t-full bg-[linear-gradient(135deg,#f8e7a8,#c9a24a_35%,#8a6a1f_55%,#f3dfa2_80%,#c9a24a)] p-[5px] shadow-[0_25px_45px_-18px_rgba(90,15,29,0.6)]">
           <div className="rounded-t-full bg-ivory p-[5px]">
-            <div className="relative aspect-[3/4] overflow-hidden rounded-t-full ring-1 ring-gold/70">
+            <div className="photo-protect relative aspect-[3/4] overflow-hidden rounded-t-full ring-1 ring-gold/70">
               {person.photo ? (
-                <img
-                  src={person.photo}
-                  alt={person.name}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-[1.5s] ease-out group-hover:!scale-[var(--zoom-hover)]"
-                  style={{
-                    objectPosition: '50% 0%',
-                    transform: `scale(${person.photoZoom || 1})`,
-                    transformOrigin: person.photoFocus || '50% 30%',
-                    '--zoom-hover': (person.photoZoom || 1) * 1.06,
-                  }}
-                />
+                <>
+                  {/* <img> ki jagah background: browser ka "Save / Download image" menu nahi banta */}
+                  <div
+                    role="img"
+                    aria-label={person.name}
+                    className="photo-layer h-full w-full bg-cover bg-no-repeat transition-transform duration-[1.5s] ease-out group-hover:!scale-[var(--zoom-hover)]"
+                    style={{
+                      backgroundImage: `url(${person.photo})`,
+                      backgroundPosition: '50% 0%',
+                      transform: `scale(${person.photoZoom || 1})`,
+                      transformOrigin: person.photoFocus || '50% 30%',
+                      '--zoom-hover': (person.photoZoom || 1) * 1.06,
+                    }}
+                  />
+                  {/* Watermark — screenshot lene par bhi photo par #PraDarshi rahega */}
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden" aria-hidden="true">
+                    <div className="flex -rotate-[28deg] flex-col items-center gap-10 font-display text-sm font-bold tracking-[0.2em] text-white/25 [text-shadow:0_1px_2px_rgba(0,0,0,0.25)]">
+                      {[0, 1, 2, 3].map((i) => (
+                        <span key={i} className="whitespace-nowrap">
+                          {invitation.hashtag} · {invitation.hashtag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  {/* Transparent shield — photo tak right-click / long-press / drag pahunchta hi nahi */}
+                  <div className="absolute inset-0 z-[1]" aria-hidden="true" />
+                </>
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-peach-light to-peach">
                   <span className="font-script text-8xl text-sindoor">{person.name.charAt(0)}</span>
@@ -37,7 +51,7 @@ function Portrait({ person, role }) {
               {/* Neeche halki warm shading — photo aur design ek jaise lagte hain */}
               <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,transparent_60%,rgba(90,15,29,0.45))]" />
               <div className="pointer-events-none absolute inset-0 shadow-[inset_0_0_30px_rgba(90,15,29,0.25)]" />
-              <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-gold-light/70 bg-maroon/70 px-3 py-1 font-display text-[10px] font-semibold uppercase tracking-[0.3em] text-gold-light backdrop-blur-sm">
+              <span className="absolute bottom-3 left-1/2 z-[2] -translate-x-1/2 whitespace-nowrap rounded-full border border-gold-light/70 bg-maroon/70 px-3 py-1 font-display text-[10px] font-semibold uppercase tracking-[0.3em] text-gold-light backdrop-blur-sm">
                 {role}
               </span>
             </div>
