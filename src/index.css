@@ -1,0 +1,177 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  /* Badi screens (Full HD / 2K / 4K) par sab kuch thoda bada */
+  @media (min-width: 1920px) {
+    html { font-size: 18px; }
+  }
+  @media (min-width: 2560px) {
+    html { font-size: 21px; }
+  }
+  @media (min-width: 3400px) {
+    html { font-size: 28px; }
+  }
+
+  body {
+    @apply bg-cream font-sans text-maroon antialiased;
+    min-height: 100vh;
+    overflow-x: hidden; /* purane browsers */
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+    /* iPhone notch / home bar ke liye jagah */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  /* Background: halka peach glow + mandala pattern, ek fixed layer par
+     (iPhone Safari par background-attachment: fixed kaam nahi karta) */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle at 8% 8%, rgba(252, 213, 180, 0.75), transparent 40%),
+      radial-gradient(circle at 92% 28%, rgba(253, 214, 91, 0.25), transparent 40%),
+      radial-gradient(circle at 15% 85%, rgba(244, 176, 134, 0.35), transparent 45%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23c9a24a' stroke-opacity='0.13'%3E%3Ccircle cx='70' cy='70' r='26'/%3E%3Ccircle cx='70' cy='70' r='40'/%3E%3Cpath d='M70 30c7 12 7 28 0 40-7-12-7-28 0-40zM70 110c7-12 7-28 0-40-7 12-7 28 0 40zM30 70c12-7 28-7 40 0-12 7-28 7-40 0zM110 70c-12-7-28-7-40 0 12 7 28 7 40 0z'/%3E%3Ccircle cx='0' cy='0' r='12'/%3E%3Ccircle cx='140' cy='0' r='12'/%3E%3Ccircle cx='0' cy='140' r='12'/%3E%3Ccircle cx='140' cy='140' r='12'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  img, iframe {
+    max-width: 100%;
+  }
+}
+
+@layer components {
+  .gold-text {
+    background: linear-gradient(90deg, #8a6a1f, #e8c766, #b8912f, #f3dfa2, #8a6a1f);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    @apply animate-shimmer;
+  }
+
+  /* Gehre rang (maroon) par chamakta sona */
+  .gold-text-bright {
+    background: linear-gradient(90deg, #e8c766, #fff6d0, #f3dfa2, #ffe9a8, #e8c766);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    @apply animate-shimmer;
+  }
+
+  /* Gold double-border card */
+  .card {
+    @apply relative rounded-2xl bg-ivory/90 shadow-[0_14px_40px_-14px_rgba(124,26,42,0.35)];
+    border: 1px solid rgba(201, 162, 74, 0.6);
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    bottom: 5px;
+    left: 5px;
+    border: 1px solid rgba(201, 162, 74, 0.35);
+    border-radius: 0.8rem;
+    pointer-events: none;
+  }
+
+  /* Main invitation card (photo jaisa peach card) */
+  .invite-card {
+    border-radius: 1.5rem;
+    background: linear-gradient(180deg, #fff4e6 0%, #ffe6d0 40%, #fdd3b2 75%, #f9c59f 100%);
+    border: 1px solid rgba(201, 162, 74, 0.7);
+    box-shadow:
+      0 30px 60px -20px rgba(124, 26, 42, 0.45),
+      0 0 0 6px rgba(255, 247, 238, 0.9),
+      0 0 0 7px rgba(201, 162, 74, 0.6);
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-gold/60 bg-gradient-to-r from-sindoor to-maroon px-7 py-3 font-medium text-ivory shadow-lg shadow-maroon/30 transition hover:brightness-110 active:scale-95;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-gold bg-ivory/60 px-6 py-2.5 text-sm font-medium text-gold-deep transition hover:bg-gold hover:text-white;
+  }
+  .input {
+    @apply w-full rounded-xl border border-peach-deep/70 bg-white/80 px-4 py-3 text-maroon outline-none transition placeholder:text-maroon/40 focus:border-sindoor focus:ring-2 focus:ring-peach;
+  }
+  .label {
+    @apply mb-1.5 block font-display text-xs font-semibold uppercase tracking-[0.15em] text-maroon;
+  }
+}
+
+/* Mobile ke address bar ke hisaab se sahi full-height */
+.min-h-viewport {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.safe-pad {
+  padding-top: max(2rem, env(safe-area-inset-top));
+  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+}
+@media (max-height: 520px) {
+  .safe-pad {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 1s ease, transform 1s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Envelope */
+.envelope-flap {
+  transform-origin: top;
+  transition: transform 0.8s ease-in-out;
+}
+.envelope.open .envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 0;
+}
+.envelope-letter {
+  transition: transform 0.9s ease-in-out 0.6s;
+}
+.envelope.open .envelope-letter {
+  transform: translateY(-78%);
+}
+/* Letter ka text letter ke size ke hisaab se (har screen par poora upar dikhe).
+   Pehli line purane browsers ke liye fallback. */
+.letter {
+  container-type: inline-size;
+  padding-top: 4.5%; /* % = envelope ki width ke hisaab se */
+}
+.letter-names { font-size: 2rem; font-size: 11cqw; line-height: 1.25; }
+.letter-small { font-size: 11px; font-size: 3.6cqw; line-height: 1.5; letter-spacing: 0.12em; }
+.letter-tag { font-size: 12px; font-size: 4cqw; line-height: 1.5; letter-spacing: 0.08em; margin-top: 1cqw; }
+.envelope.open .wax-seal {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
